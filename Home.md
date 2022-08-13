@@ -12,6 +12,7 @@ EDM is aimed to solve the challenge of promptly migrating a complex stateful app
 
 ## How Does EDM Accomplish Its Goals?
 
+![image](https://user-images.githubusercontent.com/62066172/184501996-24ef9593-160f-4e27-9d84-d6f47ccc970f.png)
 
 	
 

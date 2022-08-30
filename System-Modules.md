@@ -11,10 +11,9 @@
 * App - user-code, the code of the user who pays for the cloud computing service
 
 * Local SPT - a module which every instance has is its local Stored Page Table (SPT). This table contains the virtual 
-* addresses of the pages that are part of the app's memory, and that their content is located in the instance's memory.
+ addresses of the pages that are part of the app's memory, and that their content is located in the instance's memory.
 
-* DM (Disc management) handler -a module in the instance side, which controls the communication with DMS in case a page-fault 
-* is thrown
+* DM (Disc management) handler -a module in the instance side, which controls the communication with DMS in case a page-fault is thrown
 
 * Lpet - low priority eviction thread - wakes up when the instance's memory got to a high threshold, and is responsible to evict the least-recently used pages from instance back to DMS
 

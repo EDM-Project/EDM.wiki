@@ -1,4 +1,4 @@
-How Userfaultfd works and how to use it [1]: 
+## How Userfaultfd works and how to use it [1]: 
 
 1. **Create userfaultfd object:**
 
@@ -82,11 +82,30 @@ How Userfaultfd works and how to use it [1]:
 	After coping and resolving the page fault, the faulting thread wakes up. 
 	Another useful ioctl is UFFDIO_ZEROPAGE for atomically copying a zero page.
 	
+## Userfaultfd in EDM
+Except for the ioctls in DM-Handler, there are two more places in the project in which userfaultfd features are used:
+
+1. **LD_PRELOAD - mmap symbol**
+
+In the Client side process, LD_PRELOAD was set to a custom shared library of mmap called edm_mmap.so. Therefore it will be loaded before any other library and mmap calls will be redirected to the custom mmap. 
+edm_mmap works as regular mmap, but if the specified address (first argument of mmap) is part of the "shared space" - the mapping will be registered to userfaultfd object.
+
+The motivation behind it is to implement a system that will be orthogonal to user code. As mentioned in step 3 above, userfaultfd registers existing memory regions. So to ensure that all memory maps (in the shared space) are managed in userspace, we need to register it just after it is created.
+
+2. **Eviction**
+
+Page evictions are implemented by using mremap() call with the flag MREMAP_DONTUNMAP which remaps a mapping to a new address but does not unmap the mapping at the old address [3]. After mremap call, any access to addresses that "remapped" will result in a page fault will be handled by userfaultfd  (assuming the range was registered).
+
+
+***
 sources and links:
 
 [1] code has taken partially from man page  https://man7.org/linux/man-pages/man2/userfaultfd.2.html
 
-[2] https://elixir.bootlin.com/linux/latest/source/fs/userfaultfd.c#L1243  - userfaultfd kernel code (validate range function)
+[2] userfaultfd kernel code (validate range function) -https://elixir.bootlin.com/linux/latest/source/fs/userfaultfd.c#L1243  
+
+[3] mremap man page- https://man7.org/linux/man-pages/man2/mremap.2.html
 
 Other information about userfaultfd is based on:
 - Linux kernel documentation - https://www.kernel.org/doc/html/latest/admin-guide/mm/userfaultfd.html
+***

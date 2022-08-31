@@ -2,7 +2,7 @@
 ![image](https://user-images.githubusercontent.com/62066172/187530971-a24527de-4151-4811-91f9-fda10519ce87.png)
 
 
-## **Instance Side:**
+## **Instance Side**
 
 * Instance - a virtual machine in the cloud.
 
@@ -17,7 +17,7 @@
 
 * Lpet - low priority eviction thread - wakes up when the instance's memory got to a high threshold, and is responsible to evict the least-recently used pages from instance back to DMS
 
-## **DMS side:**
+## **DMS side**
 	
 * DMS (Disc management server) - a software on an independent machine (not an instance, in the sense that user-code would not be run on it). DMS is responsible for managing the distributed memory. 
 

@@ -30,7 +30,7 @@ How Userfaultfd works and how to use it [1]:
     if (ioctl(uffd, UFFDIO_REGISTER, &uffdio_register) == -1)
         errExit("ioctl-UFFDIO_REGISTER");
 	```
-	register address ranges to be monitored by userfaultfd. 
+	UFFDIO_REGISTER ioctl registers address ranges to be monitored by userfaultfd. 
 	Note that userfaultfd registers virtual memory regions that already exist. Before the registration, it validates that the range contains addresses within existing and supporting virtual memory regions. [2]
 	
 4. **Create a monitor thread that will process the userfaultfd events:**

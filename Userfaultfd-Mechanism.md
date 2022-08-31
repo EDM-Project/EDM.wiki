@@ -53,21 +53,22 @@ How Userfaultfd works and how to use it [1]:
                        handle_page_fault_event(&msg,uffd);
                        break;
                    case UFFD_EVENT_FORK:
-                      // handle_event_fork(&msg);
+                       handle_event_fork(&msg);
                        break;
                        .... 
                 }
             }
 	```
 
-5. **When event popped: parse address and resolve page fault**
+5. **Resolve page fault**
 
 	```
-	unsigned long long vaddr = msg->arg.pagefault.address; 
-	struct uffdio_copy uffdio_copy;
-    memcpy(page, source_page_content, PAGE_SIZE);
-    /* Copy the page pointed to by 'page' into the faulting region. */
-    uffdio_copy.src = (unsigned long) page;
+	unsigned long long vaddr = msg->arg.pagefault.address; // extract address
+        /* fill uffdio_copy struct for using UFFDIO_COPY ioctl*/
+	struct uffdio_copy uffdio_copy; 
+    memcpy(source_page, data, PAGE_SIZE);
+    /* Copy the page pointed to by 'source_page' into the faulting region. */
+    uffdio_copy.src = (unsigned long) source_page;
     uffdio_copy.dst = (unsigned long) vaddr &
                         ~(PAGE_SIZE - 1);
     uffdio_copy.len = PAGE_SIZE;
@@ -77,8 +78,8 @@ How Userfaultfd works and how to use it [1]:
         errExit("ioctl-UFFDIO_COPY");
 	```
 
-	Note that UFFDIO_COPY atomically copies some existing page contents from userspace.
-	After coping and resolving the page fault, the process wakens up. 
+	UFFDIO_COPY atomically copies some existing page contents from userspace.
+	After coping and resolving the page fault, the faulting thread wakes up. 
 	Another useful ioctl is UFFDIO_ZEROPAGE for atomically copying a zero page.
 	
 sources and links:

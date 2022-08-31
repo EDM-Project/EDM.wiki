@@ -1,8 +1,8 @@
-## What is DM-Handler: 
+## What is DM-Handler 
 
 DM-Handler is an event-based mechanism for handling page faults in userspace and for memory management.
 
-## DM-Handler goals: 
+## DM-Handler goals 
 
 - be the "gateway" of shared memory pages that can be distributed on instances in cloud or memory units.
 -  allow easy implementation of on-demand paging and future eviction. 

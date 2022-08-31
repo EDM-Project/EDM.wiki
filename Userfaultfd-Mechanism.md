@@ -6,7 +6,7 @@ How Userfaultfd works and how to use it [1]:
     uffd = syscall(__NR_userfaultfd, O_CLOEXEC | O_NONBLOCK);
 	```
 
-	creates an object for delegation of page-fault handling to a user-space
+	The syscall creates an object for delegation of page-fault handling to a user-space
 	application, the syscall returns a file descriptor for event polling. 
       
 2. **API Handshake:**

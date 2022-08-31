@@ -19,7 +19,7 @@ How Userfaultfd works and how to use it [1]:
 	```
 
 	UFFIDO_API  allows a handshake between the kernel and user space to determine the API version and supported features. 
-	Example for common used feature- UFFD_FEATURE_EVENT_FORK which is one of the non-cooperative userfaultfd features. UFFD_FEATURE_EVENT_FORK enable to duplicate userfaultfd object from parent process into the newly created process.
+	An example of a commonly used feature- is UFFD_FEATURE_EVENT_FORK which is one of the non-cooperative userfaultfd features. UFFD_FEATURE_EVENT_FORK enables duplicate userfaultfd object from the parent process into the newly created process.
 
 3. **Register memory address ranges**
 
@@ -31,7 +31,7 @@ How Userfaultfd works and how to use it [1]:
         errExit("ioctl-UFFDIO_REGISTER");
 	```
 	register address ranges to be monitored by userfaultfd. 
-	Note that userfaultfd registers virtual memory regions that already exist (i.e. after mmap). Before the actual registration, it validates that the range contains addresses within existing and supporting virtual memory regions. [2]
+	Note that userfaultfd registers virtual memory regions that already exist (i.e. after mmap). Before the registration, it validates that the range contains addresses within existing and supporting virtual memory regions. [2]
 	
 4. **Create a monitor thread that will process the userfaultfd events:**
 
@@ -78,12 +78,12 @@ How Userfaultfd works and how to use it [1]:
 	```
 
 	Note that UFFDIO_COPY atomically copies some existing page contents from userspace.
-	After coping and resolving the page fault, the process waken up. 
+	After coping and resolving the page fault, the process wakens up. 
 	Another useful ioctl is UFFDIO_ZEROPAGE for atomically copying a zero page.
 	
 sources and links:
 
-[1] code taken partially from man page  https://man7.org/linux/man-pages/man2/userfaultfd.2.html
+[1] code has taken partially from man page  https://man7.org/linux/man-pages/man2/userfaultfd.2.html
 
 [2] https://elixir.bootlin.com/linux/latest/source/fs/userfaultfd.c#L1243  - userfaultfd kernel code (validate range function)
 

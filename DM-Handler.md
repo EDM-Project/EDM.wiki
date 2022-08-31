@@ -45,5 +45,8 @@ Each of this ioctl eventually wakes up the faulting thread.
 		
 Top view -how DM-Handler interacts with other modules : [flow - resolving page fault](https://github.com/EDM-Project/EDM/wiki/Flow---Handling-Page-Fault)
 
-Sources:
+***
+
+**Sources:**
+
 [1] https://lwn.net/Articles/550555/ -  User-space page fault handling

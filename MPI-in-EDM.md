@@ -44,14 +44,7 @@ When it is necessary to use communication with ACK, an informative error can be 
 	
 	
 
-
-
-
-
-
-
-
-
+***
 
 **Sources:**
 

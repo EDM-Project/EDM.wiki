@@ -64,8 +64,8 @@ How Userfaultfd works and how to use it [1]:
 
 	```
 	unsigned long long vaddr = msg->arg.pagefault.address; // extract address
-        /* fill uffdio_copy struct for using UFFDIO_COPY ioctl*/
-	struct uffdio_copy uffdio_copy; 
+    /* fill uffdio_copy struct for using UFFDIO_COPY ioctl*/
+    struct uffdio_copy uffdio_copy; 
     memcpy(source_page, data, PAGE_SIZE);
     /* Copy the page pointed to by 'source_page' into the faulting region. */
     uffdio_copy.src = (unsigned long) source_page;

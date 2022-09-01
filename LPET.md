@@ -1,1 +1,27 @@
-todo
+## What is LPET?
+
+LPET - Low Priority Eviction Thread, is aimed to manage eviction of pages in case app is soon to be out of memory.
+ 
+## When is LPET triggered?
+ 
+LPET is triggered when number of pages in memory reaches a user-configured variable named high_threshold, and goes to sleep when it reaches low_threshold.
+ 
+## How does LPET decide which page to evict?
+ 
+LPET intends to imitate operating system's high-level algorithm to decide if a specific page should be evicted or not:
+ 
+Let's say we order all pages in a cyclic linked list. Upon first LPET's run we will start from the first page inserted into memory, and iterate the list cyclically.
+ 
+For every page:
+1.	If it is idle => evict
+2.	Else - mark it as idle and continue to the next page
+ 
+When enough pages are evicted (amount of pages is low_threshold) - save the last iterator as the starting point for next LPET's call.
+ 
+This algorithm ensures that we keep hot pages in the instance, and evict cold (idle) ones. Furthermore, evictions are made from all space addresses equally, thanks to the fact that each iteration has a different starting point. For more info about the way we detect [idle pages](https://github.com/EDM-Project/EDM/wiki/Track-Idle-Page).
+  
+## Interface to other Modules
+
+A single-page eviction flow which involves creating a channel between LPET and DMS is well-described in this scheme (WITHOUT reference to how LPET chooses a page to evict):
+  
+![image](https://user-images.githubusercontent.com/63795552/187959926-8ecab6d8-eaf4-4aaa-ab24-946d76c7068c.png)

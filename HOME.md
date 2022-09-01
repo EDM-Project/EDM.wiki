@@ -38,14 +38,23 @@ In fact, EDM consists of 3 processes:
 DMS and Client should be compiled before manage, so manager could spawn the two and enable easy  communication between them.
 
 **Compile:**
-todo
+```
+mpic++ shared/* DMS/mpiDms/*.cpp DMS/dms.cpp DMS/dmsInit.cpp DMS/spt.cpp -o  dms 
+mpic++ shared/* CLIENT/mpiClient/* CLIENT/DmHandler/* CLIENT/client.cpp Usercode/*.cpp CLIENT/LSPT/*.cpp -o  app
+gcc -Wall -fPIC -shared -o mymmap.so CLIENT/mmap.c -ldl
+mpic++ manager.cpp -o manager
+
+```
 
 **Run command:**
 
-todo
+```
+sudo mpirun -n 1 --allow-run-as-root manager
+```
 
 
 The command run mpi manager, which spawns Client process and DMS process with their arguments and the necessary configuration to communicate.
+sudo limitation resulting from the usage of "idle page tracking". 
 
 **Configuration files:**
 

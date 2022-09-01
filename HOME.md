@@ -24,10 +24,6 @@ You should use EDM in case you are interested in memory management of a given wo
 - Caching optimizations for a real-time embedded system with limited resources
 
 
-## How Does EDM Accomplish Its Goals?
-
-![image](https://user-images.githubusercontent.com/62066172/187897575-dd38a1ba-b342-4a49-afcc-7c776c936ed4.png)
-
 ## How to use EDM?
 **Structure:**
 

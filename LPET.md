@@ -24,4 +24,4 @@ This algorithm ensures that we keep hot pages in the instance, and evict cold (i
 
 A single-page eviction flow which involves creating a channel between LPET and DMS is well-described in this scheme (WITHOUT reference to how LPET chooses a page to evict):
   
-![image](https://user-images.githubusercontent.com/63795552/187959926-8ecab6d8-eaf4-4aaa-ab24-946d76c7068c.png)
+![image](https://user-images.githubusercontent.com/62066172/188008925-fc05c5d2-2832-4ed5-910b-345864ffb73c.png)

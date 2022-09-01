@@ -2,8 +2,7 @@ EDM Project - Technion
 
 1. [What Is EDM?](#what-is-edm)
 2. [What should I use EDM for?](#what-should-i-use-edm-for)
-3. [How Does EDM Accomplish Its Goals?](#how-does-edm-accomplish-its-goals)
-4. [How to use EDM?](#how-to-use-edm)
+3. [How to use EDM?](#how-to-use-edm)
 ## What Is EDM?
 
 EDM - External Shared Memory

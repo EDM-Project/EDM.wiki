@@ -5,11 +5,25 @@ EDM Project - Technion
 3. [How Does EDM Accomplish Its Goals?](#how-does-edm-accomplish-its-goals)
 4. [How to use EDM?](#how-to-use-edm)
 ## What Is EDM?
- TODO
+
+EDM - External Shared Memory
+ 
+EDM is aimed to create a reliable layer of memory over multiple machines, so a could native application would be able to utilize more than one machine's memory, rather than its own disc, which is a much slower memory unit. This layer essentially allows the application's performance to increase significantly.
+ 
+EDM deals with some of the challenges that derive from distributing memory over multiple machines, among them page faults and evictions, which must create a communication channel between two machines.
+ 
+EDM is part of an Red Hat's project named SpotOS. This project aims to devise and implement a distributed cloud-based operating system that uses unreliable or temporarily available resources to provide reliable and scalable execution experience with high quality-of-service. EDM is a module which is responsible of memory management in the system.
+ 
+One of the major overheads involved in a distributed operating system, is caused when an instance (in AWS known as spot) is reclaimed by the cloud provider due to economic prioritization. In this case, a spot is required to be able to migrate to another machine over the cloud at a given moment and resume execution. This leads us to the basic and major requirement from EDM to save the state of multiple spots' memory at each moment, including page-fault handling, page swaps and caching.
+ 
+For more information please visit [Red Hat's Introduction to SpotOS](https://research.redhat.com/blog/research_project/spotos-a-distributed-cloud-based-operating-system/).
+
 
 ## What should I use EDM for?
-TODO
-EDM is aimed to solve the challenge of promptly migrating a complex stateful application where copying the entire state to a “safe haven” could not be possible.
+You should use EDM in case you are interested in memory management of a given workload, among them:
+- Code execution over a distributed system with multiple memory instances over the network
+- Caching optimizations for a real-time embedded system with limited resources
+
 
 ## How Does EDM Accomplish Its Goals?
 

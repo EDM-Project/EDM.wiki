@@ -2,7 +2,8 @@
 
 Sequence diagram to show the interactions between modules in the sequential order.
 
-![image](https://user-images.githubusercontent.com/62066172/187531236-7ca4a5b0-208d-4fe5-be00-6c8d8b22e09d.png)
+![image](https://user-images.githubusercontent.com/62066172/188024808-2e50fb34-2c6c-43b4-bc32-8a36e4edb5d8.png)
+
 
 ## Notes:
 * The diagram is divided into user space and kernel space. The userfaultfd participant in the diagram refers to userfaultfd mechanism in the kernel. DM-Handler refers to the monitoring thread that calls to ioctls (of userfaultfd).

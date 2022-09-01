@@ -25,7 +25,7 @@ SPT is based on an unordered map which is an associative container that contains
 
 ### Dml thread
 
-DML listens for incoming MPI massages [1] of type "RequestGetPageData"  from instances.
+DML listens for incoming MPI massages [1] of type [RequestGetPageData](https://github.com/EDM-Project/EDM/wiki/MPI-in-EDM#1-requestgetpagedata)  from instances.
 
 DML steps:
 
@@ -38,12 +38,12 @@ DML fetches the page from disc [2], sets request status- existing_page, and copi
 
 ### Xpet thread 
 
-Xpet listens for incoming MPI messages of the type "RequestEvictPageData" from instances.
+Xpet listens for incoming MPI messages of the type [RequestEvictPageData](https://github.com/EDM-Project/EDM/wiki/MPI-in-EDM#2-requestevictpagedata) from instances.
 
 Xpet steps:
 
 1.  Store page content in the disc.
-2.  Send AckPage to the instance so the instance could safely remove the page. If there was an error of any kind, it will be specified in the "error" buffer of AckPage.
+2.  Send [AckPage  ](https://github.com/EDM-Project/EDM/wiki/MPI-in-EDM#3-ackpage) to the instance so the instance could safely remove the page. If there was an error of any kind, it will be specified in the "error" buffer of AckPage.
 3.  Update SPT -  the up-to-date location of the page is Disc.
 
 

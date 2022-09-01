@@ -100,6 +100,7 @@ In short, the code allocates area in size of 4 pages. When the fifth page in the
 ### Output
 
 let's see the expected memory layout (of Client) side by side with the output. 
+The full output file is located under "tests_output" folder, as "simple_eviction_page_test_debug.txt"
 
 **step 1:**
 

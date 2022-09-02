@@ -49,12 +49,13 @@ mpic++ manager.cpp -o manager
 **Run command:**
 
 ```
-sudo mpirun -n 1 --allow-run-as-root manager
+sudo mpirun -n 1 <arguments> --allow-run-as-root manager
 ```
 
 
-The command 'run mpi manager', which spawns Client process and DMS process with their arguments and the necessary configuration to communicate.
+The command 'run mpi manager', spawns Client process and DMS process with their arguments and the necessary configuration to communicate.
 sudo limitation resulting from the usage of "idle page tracking". 
+Any arguments can be passed in this run command.
 
 **Configuration files:**
 

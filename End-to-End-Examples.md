@@ -64,7 +64,7 @@ address : 0x1d4c000  location : INSTANCE_0
 ## Example #2:
 
 ### Course of Action
-EDM evicts two pages disc after high_threshold is reached. Then the app accesses one of the pages, which leads to a page fault, that is resolved by fetching the page back from the disc to the instance.
+EDM evicts two pages to disc after high_threshold is reached. Then the app accesses one of the pages, which leads to a page fault, that is resolved by fetching the page back from the disc to the instance.
 
 ### Configuration
 Address space registered to Userfaultfd - 0x1B58000 - 0x1F40000, high_threshold = 4, low_threshold = 2
@@ -101,7 +101,7 @@ User-code allocates area in size of 4 pages. When the fifth page in the system (
 Let's see the expected memory layout (of Client) side by side with the output.
 The full output file is located under "tests_output" folder, as "simple_eviction_page_test_debug.txt"
 
-**step 1:**
+**Step 1:**
 
 At first, the code allocates an area of 4 pages and accesses all of them.
 The expected memory layout would be:
@@ -118,7 +118,7 @@ address : 0x1d4f000  location : INSTANCE_0
 ------END SPT-----
 ```
 
-**step 2:**
+**Step 2:**
 
 The code allocates a new area and accesses another page. This should wake up lpet thread. In this case, all 4 pages are "hot", so lpet will evict the first 2 pages. After that, the new page (of area 2) will be added to the system.
 
@@ -159,7 +159,7 @@ address : 0x1d5c000  location : INSTANCE_0
 ```
 The up-to-date location of the pages that were evicted is on disc.
 
-**step 3:**
+**Step 3:**
 
 The code accesses the first page of area 1 (that were evicted lately). This will end up with a page fault handling that will fetch the page from disc. 
 

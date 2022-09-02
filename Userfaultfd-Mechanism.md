@@ -83,7 +83,7 @@
 	Another useful ioctl is UFFDIO_ZEROPAGE for atomically copying a zero page.
 	
 ## Userfaultfd in EDM
-Except for the ioctls in DM-Handler, there are two more places in the project in which userfaultfd features are used:
+Except for the ioctls in [DM-Handler](https://github.com/EDM-Project/EDM/wiki/DM-Handler), there are two more places in the project in which userfaultfd features are used:
 
 1. **LD_PRELOAD - mmap symbol**
 

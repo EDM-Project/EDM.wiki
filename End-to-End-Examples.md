@@ -64,7 +64,7 @@ address : 0x1d4c000  location : INSTANCE_0
 ## Example #2:
 
 ### Course of Action
-EDM evicts page to disc, then app accesses it which cause page fault that eventually will fetch the page from disc.
+EDM evicts two pages disc after high_threashold is reached. Then the app accesses one of the pages, which leads to a page fault, that is resolved by fetching the page back from the disc to the instance.
 
 ### Configuration
 Address space registered to Userfaultfd - 0x1B58000 - 0x1F40000

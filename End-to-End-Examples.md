@@ -64,11 +64,10 @@ address : 0x1d4c000  location : INSTANCE_0
 ## Example #2:
 
 ### Course of Action
-EDM evicts two pages disc after high_threashold is reached. Then the app accesses one of the pages, which leads to a page fault, that is resolved by fetching the page back from the disc to the instance.
+EDM evicts two pages disc after high_threshold is reached. Then the app accesses one of the pages, which leads to a page fault, that is resolved by fetching the page back from the disc to the instance.
 
 ### Configuration
-Address space registered to Userfaultfd - 0x1B58000 - 0x1F40000
-high_threshold = 4, low_threshold = 2,
+Address space registered to Userfaultfd - 0x1B58000 - 0x1F40000, high_threshold = 4, low_threshold = 2
 
 ### App code
 
@@ -94,12 +93,12 @@ void simpleEvictionPageTest() {
     }
 }
 ```
-In short, the code allocates area in size of 4 pages. When the fifth page in the system (area 2) is allocated, lpet thread is triggered and evicts 2 pages. finally, the first page (of area 1) is accessed, which causes to page fault that will fetch the page from the disc.
+User-code allocates area in size of 4 pages. When the fifth page in the system (area 2) is allocated, LPET is triggered, evicts 2 pages (to reach low_threshold), and the instance fetches the new page (area 2). Finally, the first page (of area 1) is accessed, which leads to a page-fault that is resolved by fetching the previously-evicted page back to instance.
 
 
 ### Output
 
-let's see the expected memory layout (of Client) side by side with the output. 
+Let's see the expected memory layout (of Client) side by side with the output.
 The full output file is located under "tests_output" folder, as "simple_eviction_page_test_debug.txt"
 
 **step 1:**
@@ -193,6 +192,6 @@ address : 0x1d5c000  location : INSTANCE_0
 --------------FINISH HADNLING PAGE FAULT--------------
 [Thu Sep 01 2022 19:24:57.518]:[Info]-compare pages SUCCESS
 ```
-This time, DMS fetch the page from disc, and dm-handler resolves the page fault by copying the existing page to 0x1d4c000 (first page).
-Finally, the code compares the data (first page) before and after eviction. The comparison succeeded.
+This time, DMS fetches the page from disc, and dm-handler resolves the page fault by copying the existing page to 0x1d4c000 (first page).
+Finally, the code compares the data (first page) before and after eviction. The comparison succeeds.
 

@@ -2,6 +2,13 @@
 
 DM-Handler is an event-based mechanism for handling page faults in userspace and for memory management.
 
+## Why use userspace page management in EDM project: 
+
+Page fault handling is normally the kernel's responsibility. When a process attempts to access an address that is not currently mapped to a location in RAM, the kernel responds by mapping a page to that location and, if needed, filling that page with data from secondary storage. [1]
+In EDM project, we try to split the application state among multiple storage units that are not accessible from kernel mode.
+Therefore, Userspace page fault handling allows us to fetch pages from remote servers, databases, etc., and solve this problem. 
+
+
 ## DM-Handler goals 
 
 - be the "gateway" of shared memory pages that can be distributed on instances in cloud or memory units.
@@ -10,12 +17,6 @@ DM-Handler is an event-based mechanism for handling page faults in userspace and
 DM-Handler is based on Userfaultfd, which is the core behind it.
 Userfaultfd is a mechanism for resolving page faults and tracking virtual memory layout in userspace. 
 Due to being an essential part of DM-Handler, we will provide a brief overview of the userfaultfd usage : [How Userfaultfd works and how to use it](https://github.com/EDM-Project/EDM/wiki/Userfaultfd-Mechanism)
-
-## Why use userspace page management in EDM project: 
-
-Page fault handling is normally the kernel's responsibility. When a process attempts to access an address that is not currently mapped to a location in RAM, the kernel responds by mapping a page to that location and, if needed, filling that page with data from secondary storage. [1]
-In EDM project, we try to split the application state among multiple storage units that are not accessible from kernel mode.
-Therefore, Userspace page fault handling allows us to fetch pages from remote servers, databases, etc., and solve this problem. 
 
 
 ## DM-Handler functionality

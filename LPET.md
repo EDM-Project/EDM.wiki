@@ -25,3 +25,12 @@ This algorithm ensures that we keep hot pages in the instance, and evict cold (i
 A single-page eviction flow which involves creating a channel between LPET and DMS is well-described in this scheme (WITHOUT reference to how LPET chooses a page to evict):
   
 ![diagram](https://user-images.githubusercontent.com/62066172/188262646-db588c73-3004-4653-a4af-436cc9f53454.png)
+
+## How does LPET evict a page?
+
+
+The actual eviction (step 2) is made by mremap() with MREMAP_DONTUNMAP flag.
+LPET remaps the page to buffer, each eviction overrides the latest data in the buffer. 
+With MREMAP_DONTUNMAP flag, mremap() doesn't unmap the old address (i.e. the address of the page we evict).
+
+In EDM environment, evicted pages are pages that were registered before to userfaultfd. Therefore, when the app accesses a page that was evicted, it will result in a page fault that will be handled by DM-Handler.

@@ -195,3 +195,253 @@ address : 0x1d5c000  location : INSTANCE_0
 This time, DMS fetches the page from disc, and dm-handler resolves the page fault by copying the existing page to 0x1d4c000 (first page).
 Finally, the code compares the data (first page) before and after eviction. The comparison succeeds.
 
+## Example #3:
+
+### Course of Action
+This test aims to show the expected behavior on a relatively big amount of pages, including 2 LPET eviction cycles from different memory locations.
+* User allocates 4 areas in size of 5 pages each (20 pages in total, which is high_thresh).
+* In the following 5-page allocation (area_5) LPET wakes up and evicts first 5 pages to disc (area_1). In the end of this step - 20 pages are in instance.
+* Then user accesses all 10 pages in area_2, area_3, which leads to marking them as 'hot',
+* User touches first page of area_1, which triggers second LPET eviction. This time, LPET looks for idle-pages starting from area_2, keeps area_2, area_3 as they are hot, and evicts area_4.  
+
+### Configuration
+Address space registered to Userfaultfd - 0x1B58000 - 0x1F40000, high_threshold = 20, low_threshold = 15
+
+### App code
+
+```
+void test_eviction_policy() {
+
+char* area_1 = (char*) mmap( (void*)0x1D4C000, PAGE_SIZE *5 , PROT_READ | PROT_WRITE, 
+			        MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED, -1, 0);
+for (int i =0; i < PAGE_SIZE *5 ; i++ ) {
+	area_1[i] = 'x';
+}
+
+char* area_2 = (char*) mmap( (void*)0x1D51000, PAGE_SIZE *5 , PROT_READ | PROT_WRITE,
+				MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED, -1, 0);
+for (int i =0; i < PAGE_SIZE *5 ; i++ ) {
+	area_2[i] = 'x';
+}
+
+char* area_3 = (char*) mmap( (void*)0x1E14000, PAGE_SIZE *5 , PROT_READ | PROT_WRITE,
+			        MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED, -1, 0);
+for (int i =0; i < PAGE_SIZE *5 ; i++ ) {
+	area_3[i] = 'x';
+}
+
+char* area_4 = (char*) mmap( (void*)0x1E19000, PAGE_SIZE *5 , PROT_READ | PROT_WRITE,
+				MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED, -1, 0);
+for (int i =0; i < PAGE_SIZE *5 ; i++ ) {
+	area_4[i] = 'x';
+}
+
+usleep(100000);
+
+char* area_5 = (char*) mmap( (void*)0x1E20000, PAGE_SIZE *5 , PROT_READ | PROT_WRITE,
+				MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED, -1, 0);
+for (int i =0; i < PAGE_SIZE *5 ; i++ ) {
+	area_5[i] = 'x';
+}
+
+usleep(70000);
+
+for (int i =0; i < PAGE_SIZE *5 ; i++ ) {
+	area_2[i] = 'z';
+}
+
+for (int i =0; i < PAGE_SIZE *5 ; i++ ) {
+	area_3[i] = 'z';
+}
+
+usleep(10000);
+
+area_1[0] = 'y';
+   ```
+   
+
+### Output
+
+Let's see the expected memory layout (of Client) side by side with the output.
+The full output file is located under "tests_output" folder, as "test_eviction_policy_info.txt"
+
+**Step 1:**
+
+At first, the code allocates 4 areas of 5 pages each, and accesses all of them.
+
+<u> Expected Memory Layout:
+
+![image](https://user-images.githubusercontent.com/63795552/188273738-ac6fc26a-da54-4b5d-993d-8e0b7a849692.png)
+
+
+The current state of DMS from the output logging file, after 20-page faults:
+```
+-----START SPT ----
+address : 0x1d4c000 location : INSTANCE_0
+address : 0x1d4d000 location : INSTANCE_0
+address : 0x1d4e000 location : INSTANCE_0
+address : 0x1d4f000 location : INSTANCE_0
+address : 0x1d50000 location : INSTANCE_0
+address : 0x1d51000 location : INSTANCE_0
+address : 0x1d52000 location : INSTANCE_0
+address : 0x1d53000 location : INSTANCE_0
+address : 0x1d54000 location : INSTANCE_0
+address : 0x1d55000 location : INSTANCE_0
+address : 0x1e14000 location : INSTANCE_0
+address : 0x1e15000 location : INSTANCE_0
+address : 0x1e16000 location : INSTANCE_0
+address : 0x1e17000 location : INSTANCE_0
+address : 0x1e18000 location : INSTANCE_0
+address : 0x1e19000 location : INSTANCE_0
+address : 0x1e1a000 location : INSTANCE_0
+address : 0x1e1b000 location : INSTANCE_0
+address : 0x1e1c000 location : INSTANCE_0
+address : 0x1e1d000 location : INSTANCE_0
+------END SPT-----
+```
+
+**Step 2:**
+
+The code allocates a new 5-page area and accesses it. This should wake up LPET thread. In this case, all 20 pages are "hot", so LPET will evict the first 5 pages (to reach low_threshold). After that, the new area will be mapped.
+
+<u> Expected Memory Layout(without .text, .data etc. sections):
+
+![image](https://user-images.githubusercontent.com/63795552/188273924-cfa11f03-8ccc-4283-9860-5a11d172b083.png)
+
+When handling page-fault of area_5, we can see that DM-Handler wakes up LPET, which in turn starts running, and shows the current state of LSPT (data structure of the pages in  the instance). Note that all pages are marked as 'hot'.
+```
+--------------START HADNLING PAGE FAULT--------------
+[Sat Sep 03 2022 08:12:39.860]:[Info]-[DmHandler] - UFFD_EVENT_PAGEFAULT in address = 0x1e20000
+[Sat Sep 03 2022 08:12:39.860]:[Info]-[DmHandler] - reached high threshold, waking up lpet
+[Sat Sep 03 2022 08:12:39.871]:[Info]-
+-----------------START LPET-----------------
+[Sat Sep 03 2022 08:12:39.871]:[Info]-[Lpet] - start address: 0x1d4c000
+[Sat Sep 03 2022 08:12:39.871]:[Info]-page list state:
+-----START LSPT ----
+address : 0x1d4c000 pfn : 354924 is_idle: 0
+address : 0x1d4d000 pfn : 354925 is_idle: 0
+address : 0x1d4e000 pfn : 655824 is_idle: 0
+address : 0x1d4f000 pfn : 193034 is_idle: 0
+address : 0x1d50000 pfn : 72204 is_idle: 0
+address : 0x1d51000 pfn : 508200 is_idle: 0
+address : 0x1d52000 pfn : 183981 is_idle: 0
+address : 0x1d53000 pfn : 437520 is_idle: 0
+address : 0x1d54000 pfn : 15579 is_idle: 0
+address : 0x1d55000 pfn : 659837 is_idle: 0
+address : 0x1e14000 pfn : 374446 is_idle: 0
+address : 0x1e15000 pfn : 566045 is_idle: 0
+address : 0x1e16000 pfn : 306787 is_idle: 0
+address : 0x1e17000 pfn : 414088 is_idle: 0
+address : 0x1e18000 pfn : 94980 is_idle: 0
+address : 0x1e19000 pfn : 163802 is_idle: 0
+address : 0x1e1a000 pfn : 443503 is_idle: 0
+address : 0x1e1b000 pfn : 457389 is_idle: 0
+address : 0x1e1c000 pfn : 456716 is_idle: 0
+address : 0x1e1d000 pfn : 641177 is_idle: 0
+-----END LSPT ----
+```
+As all pages in instance are marked as 'hot', LPET evicts, as expected, the first 5 pages brought to the instance, which are basically area_1. Right after this it maps the requested pages, and finally DMS state is as follows:
+```
+-----START SPT ----
+address : 0x1d4c000 location : DISK
+address : 0x1d4d000 location : DISK
+address : 0x1d4e000 location : DISK
+address : 0x1d4f000 location : DISK
+address : 0x1d50000 location : DISK
+address : 0x1d51000 location : INSTANCE_0
+address : 0x1d52000 location : INSTANCE_0
+address : 0x1d53000 location : INSTANCE_0
+address : 0x1d54000 location : INSTANCE_0
+address : 0x1d55000 location : INSTANCE_0
+address : 0x1e14000 location : INSTANCE_0
+address : 0x1e15000 location : INSTANCE_0
+address : 0x1e16000 location : INSTANCE_0
+address : 0x1e17000 location : INSTANCE_0
+address : 0x1e18000 location : INSTANCE_0
+address : 0x1e19000 location : INSTANCE_0
+address : 0x1e1a000 location : INSTANCE_0
+address : 0x1e1b000 location : INSTANCE_0
+address : 0x1e1c000 location : INSTANCE_0
+address : 0x1e1d000 location : INSTANCE_0
+address : 0x1e20000 location : INSTANCE_0
+address : 0x1e21000 location : INSTANCE_0
+address : 0x1e22000 location : INSTANCE_0
+address : 0x1e23000 location : INSTANCE_0
+address : 0x1e24000 location : INSTANCE_0
+------END SPT-----
+```
+
+**Step 3:**
+
+The code touches area_2, area_3 and marks them as 'hot'.
+Code then accesses the first five pages of area 1 (that were evicted recently). This will end up with five page-faults, resolved by fetching them from disc. Because 20 pages are already in instance, LPET wakes up and looks for pages to evict, starting from area_2 (starting in 0x1d51000). Since area_2 and area_3 are 'hot' it passes over them and evicts all 5 pages in area_4.
+
+<u> Expected memory layout:
+
+![image](https://user-images.githubusercontent.com/63795552/188273614-bb6f7401-b549-4bc7-95ae-0f91134a023a.png)
+
+In this part of the output, we see that LPET wakes up, and looks for the first idle page starting from 0x1d51000.
+Note that area_2 (0x1d51000  - 0x1d55000 ) and area_3 (0x1e14000  - 0x1e18000 ) are marked 'hot' since user-code touched it just before LPET woke up, and area_5 (0x1e20000 - 0x1e24000) was accessed just before that.
+
+    [Sat Sep 03 2022 08:12:40.063]:[Info]-    
+    --------------START HADNLING PAGE FAULT--------------    
+    [Sat Sep 03 2022 08:12:40.063]:[Info]-[DmHandler] - UFFD_EVENT_PAGEFAULT in address = 0x1d4c000    
+    [Sat Sep 03 2022 08:12:40.064]:[Info]-[DmHandler] - reached high threshold, waking up lpet    
+    [Sat Sep 03 2022 08:12:40.073]:[Info]-    
+    -----------------START LPET-----------------    
+    [Sat Sep 03 2022 08:12:40.074]:[Info]-[Lpet] - start address: 0x1d51000    
+    [Sat Sep 03 2022 08:12:40.074]:[Info]-page list state:    
+    -----START LSPT ----    
+    address : 0x1d51000 pfn : 508200 is_idle: 0    
+    address : 0x1d52000 pfn : 183981 is_idle: 0    
+    address : 0x1d53000 pfn : 437520 is_idle: 0    
+    address : 0x1d54000 pfn : 15579 is_idle: 0    
+    address : 0x1d55000 pfn : 659837 is_idle: 0    
+    address : 0x1e14000 pfn : 374446 is_idle: 0    
+    address : 0x1e15000 pfn : 566045 is_idle: 0    
+    address : 0x1e16000 pfn : 306787 is_idle: 0    
+    address : 0x1e17000 pfn : 414088 is_idle: 0    
+    address : 0x1e18000 pfn : 94980 is_idle: 0    
+    address : 0x1e19000 pfn : 163802 is_idle: 1    
+    address : 0x1e1a000 pfn : 443503 is_idle: 1    
+    address : 0x1e1b000 pfn : 457389 is_idle: 1    
+    address : 0x1e1c000 pfn : 456716 is_idle: 1    
+    address : 0x1e1d000 pfn : 641177 is_idle: 1    
+    address : 0x1e20000 pfn : 1165742 is_idle: 0    
+    address : 0x1e21000 pfn : 1156436 is_idle: 0    
+    address : 0x1e22000 pfn : 1173609 is_idle: 0    
+    address : 0x1e23000 pfn : 1161715 is_idle: 0    
+    address : 0x1e24000 pfn : 1051470 is_idle: 0    
+    -----END LSPT ----
+
+Finally DMS state is as follows:
+
+    -----START SPT ----    
+    address : 0x1d4c000 location : INSTANCE_0    
+    address : 0x1d4d000 location : DISK    
+    address : 0x1d4e000 location : DISK    
+    address : 0x1d4f000 location : DISK    
+    address : 0x1d50000 location : DISK    
+    address : 0x1d51000 location : INSTANCE_0    
+    address : 0x1d52000 location : INSTANCE_0    
+    address : 0x1d53000 location : INSTANCE_0    
+    address : 0x1d54000 location : INSTANCE_0    
+    address : 0x1d55000 location : INSTANCE_0    
+    address : 0x1e14000 location : INSTANCE_0    
+    address : 0x1e15000 location : INSTANCE_0    
+    address : 0x1e16000 location : INSTANCE_0    
+    address : 0x1e17000 location : INSTANCE_0    
+    address : 0x1e18000 location : INSTANCE_0    
+    address : 0x1e19000 location : DISK    
+    address : 0x1e1a000 location : DISK    
+    address : 0x1e1b000 location : DISK    
+    address : 0x1e1c000 location : DISK    
+    address : 0x1e1d000 location : DISK    
+    address : 0x1e20000 location : INSTANCE_0    
+    address : 0x1e21000 location : INSTANCE_0    
+    address : 0x1e22000 location : INSTANCE_0    
+    address : 0x1e23000 location : INSTANCE_0    
+    address : 0x1e24000 location : INSTANCE_0    
+    ------END SPT-----
+
+As we can see, cold pages were evicted to disc, while hot ones are still present in instance.

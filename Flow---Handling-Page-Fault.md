@@ -1,6 +1,6 @@
 ## Top view - resolving page fault in EDM
 
-Sequence diagram to show the interactions between modules in the sequential order.
+Sequence diagram to show the interactions between modules in sequential order.
 
 ![diagram](https://user-images.githubusercontent.com/62066172/188267663-3fa68228-309c-4c9d-ab8c-7fcc6f6afb58.png)
 steps:
